@@ -1,6 +1,6 @@
 # Linea
 
-Agenda com frontend em Vue.js e backend em ASP.NET Core para organizar tarefas, anotações e lembretes. Abre sem login e guarda as anotações no navegador; a conta é opcional para acessar anotações em outros aparelhos.
+Agenda com frontend em Vue.js e backend em ASP.NET Core para organizar tarefas, anotações e lembretes, com visual de caderno de recortes e modo noturno. Abre sem login e guarda as anotações no navegador; a conta é opcional para acessar anotações em outros aparelhos.
 
 ## Como rodar
 
@@ -37,29 +37,54 @@ Senha: Teste1
 
 Esse login é apenas para teste local. Em produção, o usuário deve criar uma conta pelo próprio site.
 
+## Visual e temas
+
+O Linea tem o visual de um caderno de recortes: papel creme com textura, página
+kraft para a lista, folha pautada com furos de fichário para escrever, anotações
+presas com fita adesiva e letra de máquina de escrever (Courier Prime) com títulos
+manuscritos (Caveat). As fontes vêm do Google Fonts; sem internet, o navegador usa
+fontes parecidas do sistema.
+
+O botão de lua/sol, no topo da agenda e na tela de login, alterna entre o modo
+claro e o **modo noturno**. Na primeira visita, o Linea segue o tema do sistema;
+depois que a pessoa escolhe, a preferência fica salva neste navegador. O tema é
+aplicado antes de a página carregar, sem piscar em branco.
+
+As cores dos dois temas ficam em `Agenda.Web/src/styles/theme.css`, como variáveis
+CSS. Para ajustar a paleta, altere apenas esse arquivo.
+
+## Atalhos e acessibilidade
+
+- **Ctrl+S** (ou **⌘S** no Mac) salva a anotação aberta. Enquanto houver
+  alterações não salvas, a folha mostra essa dica ao lado do status.
+- O topo mostra a data de hoje e os contadores de pendentes, atrasadas e
+  concluídas, que também funcionam como filtros.
+- Com a opção do sistema de reduzir movimento, as animações de troca de folha
+  e de abertura ficam desligadas.
+
 ## Armazenamento
 
-Sem conta, **Salvar** guarda a anotacao no `localStorage` deste navegador, sem
-consultar a API. Nao sao cookies. Limpar os dados do site, trocar de navegador
-ou usar uma janela anonima pode deixar essas anotacoes indisponiveis.
-Depois de a pagina carregar, o modo local nao depende do backend; o projeto
-nao oferece instalacao PWA nem garante abrir a pagina sem internet.
+Sem conta, **Salvar** guarda a anotação no `localStorage` deste navegador, sem
+consultar a API. Não são cookies. Limpar os dados do site, trocar de navegador
+ou usar uma janela anônima pode deixar essas anotações indisponíveis.
+Depois de a página carregar, o modo local não depende do backend; o projeto
+não oferece instalação PWA nem garante abrir a página sem internet.
 
-O botao **Entrar** abre o acesso opcional. Na conta, **Salvar** usa o servidor.
-As anotacoes locais e as da conta ficam separadas. **Levar anotacoes para minha
-conta** transfere as locais apenas por escolha do usuario, removendo cada copia
-local somente depois da confirmacao do servidor. Falhas mantem as restantes no
-navegador. Repetir a transferencia nao duplica a mesma anotacao nessa conta.
-Se a copia da conta ja tiver outro conteudo, a local e preservada para conferencia.
-Um rascunho novo ainda nao salvo fica no modo local ate ser salvo.
+O botão **Entrar** abre o acesso opcional. Na conta, **Salvar** usa o servidor.
+As anotações locais e as da conta ficam separadas. **Levar anotações para minha
+conta** transfere as locais apenas por escolha do usuário, removendo cada cópia
+local somente depois da confirmação do servidor. Falhas mantêm as restantes no
+navegador. Repetir a transferência não duplica a mesma anotação nessa conta.
+Se a cópia da conta já tiver outro conteúdo, a local é preservada para conferência.
+Um rascunho novo ainda não salvo fica no modo local até ser salvo.
 
-Rascunhos sao guardados durante a edicao, separados por conta e pelo modo local.
-Eles podem ser retomados ao trocar de anotacao ou recarregar, mas nao substituem
-o botao **Salvar**. Sair da conta volta ao modo local, sem copiar dados da conta.
+Rascunhos são guardados durante a edição, separados por conta e pelo modo local.
+Eles podem ser retomados ao trocar de anotação ou recarregar, mas não substituem
+o botão **Salvar**. Sair da conta volta ao modo local, sem copiar dados da conta.
 
-No celular, a lista e a folha sao vistas separadas. Os filtros e a busca permitem
-encontrar pendentes, anotacoes de hoje, concluidas e textos nos detalhes.
-A exclusao pede confirmacao e o som de trocar folhas vem desativado.
+No celular, a lista e a folha são vistas separadas. Os filtros e a busca permitem
+encontrar pendentes, anotações de hoje, concluídas e textos nos detalhes.
+A exclusão pede confirmação e o som de trocar folhas vem desativado.
 
 ## Testes do frontend
 
@@ -71,6 +96,7 @@ npm run build
 
 Os testes usam o executor nativo do Node.js. Eles verificam armazenamento local,
 isolamento dos rascunhos e erros/prazos das chamadas HTTP com respostas simuladas.
+O visual (temas, layout no celular) não tem testes automáticos; confira no navegador.
 
 ## Dados da agenda
 
