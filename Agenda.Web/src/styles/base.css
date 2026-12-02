@@ -1,59 +1,69 @@
-:root {
-  color-scheme: light;
-  --page: #fdfdfb;
-  --page-soft: #ffffff;
-  --page-line: rgba(74, 87, 80, 0.12);
-  --ink: #303b36;
-  --ink-muted: #59665f;
-  --wood: #426456;
-  --wood-soft: #627c70;
-  --rose: #92505a;
-  --sage: #466d4d;
-  --blue: #4e7384;
-  --border: #d7dfda;
-  --shadow: 0 12px 36px rgba(38, 54, 45, 0.06);
-  font-family: "Nunito Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--ink);
-  background: #f0f2f0;
-}
 * { box-sizing: border-box; }
-html { color-scheme: light; background: #f0f2f0; }
-body { margin: 0; min-width: 320px; color: var(--ink); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
-::selection { color: #fff; background: var(--wood); }
+body { margin: 0; min-width: 320px; font-family: var(--font-type); color: var(--ink); background: transparent; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+::selection { color: var(--ink); background: var(--highlight); }
 button, input, select, textarea { font: inherit; }
-button { cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; }
-button:disabled { cursor: not-allowed; opacity: 0.55; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--wood);
+button { cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 160ms ease, box-shadow 160ms ease; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px dashed var(--ink-line);
   outline-offset: 3px;
 }
 [tabindex="-1"]:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .app-shell { min-height: 100svh; padding: 24px; }
 .auth-board, .desk { min-height: calc(100svh - 48px); display: grid; place-items: center; }
-.auth-paper { width: min(440px, 100%); padding: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--page); }
-.auth-paper h1 { margin: 0; color: var(--wood); font-family: Caveat, cursive; font-size: 52px; line-height: 1.1; }
-.subtitle { margin: 12px 0 28px; color: var(--ink-muted); line-height: 1.5; }
-.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 24px; padding: 4px; background: #edf1ed; border-radius: 6px; }
-.mode-switch button { min-height: 44px; border: 0; border-radius: 4px; color: var(--ink-muted); background: transparent; font-weight: 700; }
-.mode-switch button.active { color: white; background: var(--wood); }
+
+/* Login: a taped sheet of lined paper */
+.auth-paper {
+  position: relative;
+  width: min(450px, 100%);
+  padding: 40px 36px 36px;
+  background: var(--page) var(--grain);
+  box-shadow: var(--shadow-lift);
+}
+.auth-paper::before, .auth-paper::after {
+  content: ""; position: absolute; top: -12px; width: 96px; height: 26px;
+  background: var(--tape); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.auth-paper::before { left: 22px; transform: rotate(-6deg); }
+.auth-paper::after { right: 22px; background: var(--tape-pink); transform: rotate(5deg); }
+.auth-paper h1 { margin: 0; color: var(--ink); font-family: var(--font-hand); font-size: 60px; font-weight: 700; line-height: 1; }
+.subtitle { margin: 8px 0 28px; color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 26px; border: 1.5px solid var(--ink-line); }
+.mode-switch button { min-height: 44px; border: 0; color: var(--ink); background: transparent; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.mode-switch button + button { border-left: 1.5px solid var(--ink-line); }
+.mode-switch button.active { color: var(--on-wood); background: var(--wood); }
+.mode-switch button:not(.active):not(:disabled):hover { background: var(--hover); }
+
 .auth-form, .note-form { display: grid; gap: 18px; }
-label { display: grid; gap: 7px; min-width: 0; color: var(--ink); font-size: 14px; font-weight: 700; }
-input, select, textarea { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 5px; color: var(--ink); background: var(--page-soft); caret-color: var(--wood); }
-input, select { height: 44px; padding: 0 12px; font-size: 16px; }
-textarea { min-height: 120px; resize: vertical; padding: 12px; font-size: 16px; line-height: 1.6; }
-input::placeholder, textarea::placeholder { color: var(--ink-muted); font-weight: 400; }
-input:focus, select:focus, textarea:focus { border-color: var(--wood); }
-.primary-action, .ghost-action { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border: 1px solid transparent; border-radius: 5px; font-weight: 700; font-size: 14px; }
-.primary-action { color: #fff; background: var(--wood); }
-.primary-action:not(:disabled):hover { background: #335345; }
-.ghost-action { color: var(--wood); border-color: var(--border); background: transparent; }
-.ghost-action:not(:disabled):hover { background: #edf2ee; }
-.icon-button, .complete-button { width: 44px; height: 44px; flex: 0 0 44px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 5px; color: var(--wood); background: transparent; }
-.icon-button:not(:disabled):hover, .complete-button:not(:disabled):hover { background: #e6eee8; }
-.icon-button.danger { color: #963c3c; }
-.icon-button.danger:not(:disabled):hover { background: #f9ebea; }
-.message { margin: 0; color: #963c3c; font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+label { display: grid; gap: 7px; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+input, select, textarea {
+  width: 100%; min-width: 0;
+  border: 0; border-bottom: 1.5px solid var(--ink-line); border-radius: 0;
+  color: var(--ink); background: transparent; caret-color: var(--rose);
+}
+input, select { height: 44px; padding: 0 4px; font-size: 16px; }
+textarea { min-height: 120px; resize: vertical; padding: 10px 12px; border: 1.5px solid var(--ink-line); background: var(--page-soft); font-size: 16px; line-height: 1.6; }
+input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 0.85; font-weight: 400; }
+input:focus, select:focus, textarea:focus { background: var(--hover); }
+input:focus-visible, select:focus-visible { outline: 0; border-bottom-color: var(--rose); box-shadow: 0 1.5px 0 var(--rose); }
+
+/* Buttons: inked rectangles and underlined “read more” links */
+.primary-action, .ghost-action {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 18px; border: 1.5px solid var(--ink-line); border-radius: 0;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.primary-action { color: var(--on-wood); background: var(--wood); box-shadow: 3px 3px 0 var(--pink); }
+.primary-action:not(:disabled):hover { background: var(--wood-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pink); }
+.primary-action:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pink); }
+.ghost-action { color: var(--ink); background: transparent; }
+.ghost-action:not(:disabled):hover { background: var(--highlight); }
+.icon-button, .complete-button { width: 44px; height: 44px; flex: 0 0 44px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: transparent; }
+.icon-button:not(:disabled):hover, .complete-button:not(:disabled):hover { background: var(--hover); }
+.icon-button.danger { color: var(--danger); }
+.icon-button.danger:not(:disabled):hover { background: var(--danger-soft); }
+.message { margin: 0; color: var(--danger); font-size: 14px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
 .request-status { margin: 0; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
 .password-field { display: grid; gap: 8px; }
 .password-input { position: relative; }
@@ -63,5 +73,4 @@ input:focus, select:focus, textarea:focus { border-color: var(--wood); }
 .password-rules li { display: flex; align-items: center; gap: 8px; }
 .password-rules li svg { flex: none; }
 .password-rules .satisfied { color: var(--sage); }
-.password-rules.invalid li:not(.satisfied) { color: #963c3c; }
-
+.password-rules.invalid li:not(.satisfied) { color: var(--danger); }

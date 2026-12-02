@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import {
   AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronLeft, CloudUpload,
-  ChevronRight, Circle, Clock, Eye, EyeOff, ListChecks, LogOut,
-  NotebookPen, Pencil, Plus, Save, Search, Trash2, UserRound, Volume2, VolumeX, X
+  ChevronRight, Circle, Clock, Eye, EyeOff, ListChecks, LogOut, Moon,
+  NotebookPen, Pencil, Plus, Save, Search, Sun, Trash2, UserRound, Volume2, VolumeX, X
 } from '@lucide/vue'
 import {
   clearSession, createNote, deleteNote, getSavedSession, listNotes,
@@ -44,6 +44,7 @@ const authError = ref(null)
 const showPassword = ref(false)
 const authSubmitted = ref(false)
 const soundEnabled = ref(false)
+const theme = ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 const draftRevision = ref(0)
 const draftStorageAvailable = ref(true)
 const authForm = reactive({ name: '', email: '', password: '' })
@@ -56,6 +57,9 @@ let formReady = false
 let slowTimer
 let turnTimer
 let listScroll = 0
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
+const todayLabel = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
 const selectedNote = computed(() => notes.value.find(note => note.id === selectedNoteId.value) ?? null)
 const readingNote = computed(() => notes.value.find(note => note.id === readingNoteId.value) ?? null)
@@ -135,6 +139,9 @@ onMounted(() => {
   try { soundEnabled.value = localStorage.getItem('linea-page-sound') === 'true' } catch {}
   window.addEventListener('beforeunload', protectDraft)
   window.addEventListener('storage', handleStorageChange)
+  systemDark.addEventListener('change', followSystemTheme)
+  window.addEventListener('keydown', handleShortcut)
+  applyTheme(theme.value)
   refreshLocalCount()
   if (session.value) loadNotes()
   else loadLocalNotes()
@@ -144,6 +151,8 @@ onBeforeUnmount(() => {
   clearTimeout(turnTimer)
   window.removeEventListener('beforeunload', protectDraft)
   window.removeEventListener('storage', handleStorageChange)
+  systemDark.removeEventListener('change', followSystemTheme)
+  window.removeEventListener('keydown', handleShortcut)
   authController?.abort()
   loadController?.abort()
 })
@@ -544,6 +553,27 @@ function toggleSound() {
   soundEnabled.value = !soundEnabled.value
   try { localStorage.setItem('linea-page-sound', String(soundEnabled.value)) } catch {}
 }
+function handleShortcut(event) {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
+  if (authOpen.value || opening.value || openingError.value) return
+  event.preventDefault()
+  saveNote()
+}
+function applyTheme(value) {
+  theme.value = value
+  document.documentElement.dataset.theme = value
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', value === 'dark' ? '#191613' : '#ede5d5')
+}
+function toggleTheme() {
+  const next = theme.value === 'dark' ? 'light' : 'dark'
+  applyTheme(next)
+  try { localStorage.setItem('linea-theme', next) } catch {}
+}
+function followSystemTheme(event) {
+  let saved = null
+  try { saved = localStorage.getItem('linea-theme') } catch {}
+  if (saved !== 'light' && saved !== 'dark') applyTheme(event.matches ? 'dark' : 'light')
+}
 function playPageTurnSound() {
   try {
     const Audio = window.AudioContext || window.webkitAudioContext
@@ -601,7 +631,10 @@ function normalizeNoteDate(date) { return date ? String(date).slice(0, 10) : nul
 
     <section v-else-if="authOpen" class="auth-board">
       <div class="auth-paper">
-        <button class="ghost-action auth-back" type="button" @click="closeAuth"><ArrowLeft :size="18" />Continuar sem conta</button>
+        <div class="auth-top">
+          <button class="ghost-action auth-back" type="button" @click="closeAuth"><ArrowLeft :size="18" />Continuar sem conta</button>
+          <button class="icon-button theme-toggle" type="button" :aria-pressed="theme === 'dark'" :title="theme === 'dark' ? 'Usar modo claro' : 'Usar modo noturno'" :aria-label="theme === 'dark' ? 'Usar modo claro' : 'Usar modo noturno'" @click="toggleTheme"><Sun v-if="theme === 'dark'" :size="18" /><Moon v-else :size="18" /></button>
+        </div>
         <h1>Linea</h1>
         <p class="subtitle">Coloque suas anotações em dia.</p>
         <div class="mode-switch" role="group" aria-label="Acesso à agenda">
@@ -649,12 +682,13 @@ function normalizeNoteDate(date) { return date ? String(date).slice(0, 10) : nul
 
     <section v-else class="desk">
       <header class="topbar">
-        <div class="topbar-identity"><span>Linea</span><strong>{{ session ? session.user.name : 'Neste navegador' }}</strong></div>
+        <div class="topbar-identity"><span>Linea</span><strong>{{ session ? session.user.name : 'Neste navegador' }}<span class="topbar-date"> · {{ todayLabel }}</span></strong></div>
         <div class="topbar-status" role="group" aria-label="Filtrar anotações">
           <button class="status-chip" :disabled="busy" :aria-pressed="activeFilter === 'pending'" type="button" @click="activeFilter = 'pending'; backToList()"><ListChecks :size="15" />{{ pendingNotes.length }} {{ pendingNotes.length === 1 ? 'pendente' : 'pendentes' }}</button>
           <button class="status-chip warning" :disabled="busy" :aria-pressed="activeFilter === 'overdue'" type="button" @click="activeFilter = 'overdue'; backToList()"><AlertTriangle :size="15" />{{ overdueNotes.length }} {{ overdueNotes.length === 1 ? 'atrasada' : 'atrasadas' }}</button>
           <button class="status-chip success" :disabled="busy" :aria-pressed="activeFilter === 'completed'" type="button" @click="activeFilter = 'completed'; backToList()"><CheckCircle2 :size="15" />{{ completedNotes.length }} {{ completedNotes.length === 1 ? 'concluída' : 'concluídas' }}</button>
         </div>
+        <button class="icon-button theme-toggle" type="button" :aria-pressed="theme === 'dark'" :title="theme === 'dark' ? 'Usar modo claro' : 'Usar modo noturno'" :aria-label="theme === 'dark' ? 'Usar modo claro' : 'Usar modo noturno'" @click="toggleTheme"><Sun v-if="theme === 'dark'" :size="18" /><Moon v-else :size="18" /></button>
         <button v-if="session" class="icon-button" type="button" :disabled="busy" title="Sair da conta e usar neste navegador" aria-label="Sair da conta" @click="logout()"><LogOut :size="18" /></button>
         <button v-else class="ghost-action account-action" type="button" :disabled="busy" @click="openAuth"><UserRound :size="18" />Entrar</button>
       </header>
@@ -708,6 +742,8 @@ function normalizeNoteDate(date) { return date ? String(date).slice(0, 10) : nul
             <div v-if="!upcomingNotes.length" class="empty-state">
               <NotebookPen :size="28" aria-hidden="true" />
               <strong>{{ searchQuery ? 'Nenhuma anotação encontrada' : !notes.length ? 'Sua primeira anotação' : activeFilter === 'completed' ? 'Nenhuma concluída ainda' : activeFilter === 'today' ? 'Nada pendente para hoje' : 'Nenhuma anotação neste filtro' }}</strong>
+              <span v-if="!searchQuery && !notes.length">Guarde aqui lembretes, ideias e tarefas do dia.</span>
+              <span v-else-if="searchQuery">Tente outra palavra ou limpe a busca.</span>
               <button v-if="searchQuery" class="ghost-action" type="button" @click="searchQuery = ''"><X :size="16" />Limpar busca</button>
               <button v-else class="primary-action compact" :disabled="busy" type="button" @click="openNewNoteForm"><Plus :size="17" />Nova anotação</button>
             </div>
@@ -738,7 +774,7 @@ function normalizeNoteDate(date) { return date ? String(date).slice(0, 10) : nul
               <textarea v-model="noteForm.body" class="reader-task-input" maxlength="3000" placeholder="Escreva os detalhes da anotação..."></textarea>
             </label>
             <div class="save-bar">
-              <span class="save-status" :class="{ pending: dirty }" role="status" aria-live="polite">{{ saveStatus }}</span>
+              <span class="save-status" :class="{ pending: dirty }" role="status" aria-live="polite">{{ saveStatus }}<span v-if="dirty && !saving" class="save-hint">{{ saveShortcut }} para salvar</span></span>
               <button class="primary-action compact" :disabled="busy || !dirty" type="submit"><Save :size="17" />{{ saving ? 'Salvando...' : 'Salvar' }}</button>
             </div>
             <footer class="reader-controls">
@@ -766,7 +802,7 @@ function normalizeNoteDate(date) { return date ? String(date).slice(0, 10) : nul
             <label class="check-row"><input v-model="noteForm.isCompleted" type="checkbox" /><span>Concluída</span></label>
             <label>Detalhes<textarea v-model="noteForm.body" maxlength="3000" rows="5" placeholder="Escreva os detalhes da anotação..."></textarea></label>
             <div class="form-actions">
-              <span class="save-status" :class="{ pending: dirty }" role="status">{{ saveStatus }}</span>
+              <span class="save-status" :class="{ pending: dirty }" role="status">{{ saveStatus }}<span v-if="dirty && !saving" class="save-hint">{{ saveShortcut }} para salvar</span></span>
               <button class="ghost-action" :disabled="busy" type="button" @click="cancelEditing">Cancelar</button>
               <button class="primary-action compact" :disabled="busy || !dirty" type="submit"><Save :size="17" />{{ saving ? 'Salvando...' : 'Salvar' }}</button>
             </div>
