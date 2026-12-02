@@ -11,7 +11,7 @@ import {
 } from './services/api'
 import { createDraftStore, mergeDraft } from './services/drafts'
 import OpeningScreen from './components/OpeningScreen.vue'
-import { createLocalNoteStore, LOCAL_DRAFT_SCOPE, LOCAL_NOTES_KEY, normalizeLocalPayload } from './services/localNotes'
+import { createLocalNoteStore, ensureWelcomeNote, LOCAL_DRAFT_SCOPE, LOCAL_NOTES_KEY, normalizeLocalPayload } from './services/localNotes'
 
 const session = ref(getSavedSession())
 const notes = ref([])
@@ -264,6 +264,7 @@ function loadLocalNotes() {
   loading.value = false
   openingError.value = ''
   try {
+    ensureWelcomeNote(localNotes, getLocalDateValue())
     notes.value = localNotes.list()
     openFirstNoteReader()
     if (drafts.has('new')) openNewNoteForm()

@@ -63,3 +63,36 @@ export function createLocalNoteStore(getStorage = () => window.localStorage) {
     }
   }
 }
+
+export const WELCOME_SEEDED_KEY = 'linea-welcome-seeded:v1'
+
+export function createWelcomePayload(noteDate) {
+  return {
+    title: 'Boas-vindas ao Linea',
+    body: [
+      'Esta é uma anotação de exemplo. Você pode editar ou apagar quando quiser.',
+      '',
+      '• Escreva nestas linhas e toque em Salvar (ou Ctrl+S).',
+      '• Use o lápis no topo da folha para mudar data, hora e cor.',
+      '• Na lista, o ✓ marca a anotação como concluída e a lixeira apaga.',
+      '• A lua no topo da página liga o modo noturno.',
+      '',
+      'Suas anotações ficam neste navegador. Entre em uma conta para acessá-las em outros aparelhos.'
+    ].join('\n'),
+    noteDate, noteTime: null, color: 'rose', isCompleted: false
+  }
+}
+
+// Creates the sample note only on the very first local visit. The marker is
+// written first, so deleting the sample (or every note) never brings it back.
+export function ensureWelcomeNote(store, noteDate, getStorage = () => window.localStorage) {
+  try {
+    const storage = getStorage()
+    if (storage.getItem(WELCOME_SEEDED_KEY) !== null) return null
+    const isEmpty = store.list().length === 0
+    storage.setItem(WELCOME_SEEDED_KEY, '1')
+    return isEmpty ? store.save(null, createWelcomePayload(noteDate)) : null
+  } catch {
+    return null
+  }
+}

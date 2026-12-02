@@ -64,6 +64,11 @@ CSS. Para ajustar a paleta, altere apenas esse arquivo.
 
 ## Armazenamento
 
+Na primeira visita sem conta, o Linea abre com uma anotação de exemplo
+(**Boas-vindas ao Linea**) que explica o básico. Ela é uma anotação comum: pode
+ser editada, concluída ou apagada, e não volta depois de apagada. Quem já tem
+anotações neste navegador não recebe o exemplo.
+
 Sem conta, **Salvar** guarda a anotação no `localStorage` deste navegador, sem
 consultar a API. Não são cookies. Limpar os dados do site, trocar de navegador
 ou usar uma janela anônima pode deixar essas anotações indisponíveis.
