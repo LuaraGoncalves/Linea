@@ -18,5 +18,6 @@ yarn-debug.log*
 yarn-error.log*
 .agents/
 .codex/
+.claude/
 **/.vs/
 
