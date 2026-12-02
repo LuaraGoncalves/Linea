@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createLocalNoteStore, LOCAL_NOTES_KEY, normalizeLocalPayload } from '../src/services/localNotes.js'
+import { createLocalNoteStore, ensureWelcomeNote, LOCAL_NOTES_KEY, normalizeLocalPayload } from '../src/services/localNotes.js'
 
 const payload = { title: ' Tarefa ', body: ' Texto ', noteDate: '2026-09-24', noteTime: '09:30', color: 'paper', isCompleted: false }
 function storage() {
@@ -67,4 +67,25 @@ test('normalization matches server title fallback and time precision', () => {
   assert.deepEqual(normalizeLocalPayload({ ...payload, title: '', noteTime: '09:30:00' }), {
     ...payload, title: 'Sem titulo', body: 'Texto'
   })
+})
+test('first local visit gets one editable welcome note that never returns', () => {
+  const data = storage()
+  const store = createLocalNoteStore(() => data)
+  const welcome = ensureWelcomeNote(store, '2026-12-02', () => data)
+  assert.equal(welcome.title, 'Boas-vindas ao Linea')
+  assert.equal(welcome.noteDate, '2026-12-02')
+  assert.equal(store.list().length, 1)
+  assert.equal(ensureWelcomeNote(store, '2026-12-02', () => data), null)
+  store.remove(welcome.id, welcome.revision)
+  assert.equal(ensureWelcomeNote(store, '2026-12-03', () => data), null)
+  assert.deepEqual(store.list(), [])
+})
+test('welcome note is skipped for people who already have notes or blocked storage', () => {
+  const data = storage()
+  const store = createLocalNoteStore(() => data)
+  store.save(null, payload)
+  assert.equal(ensureWelcomeNote(store, '2026-12-02', () => data), null)
+  assert.equal(store.list().length, 1)
+  const blocked = () => { throw new Error('blocked') }
+  assert.equal(ensureWelcomeNote(createLocalNoteStore(blocked), '2026-12-02', blocked), null)
 })
