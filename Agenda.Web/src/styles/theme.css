@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --font-type: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --font-hand: Caveat, "Segoe Print", cursive;
+
+  --app-bg: #ede5d5;
+  --page: #faf5ea;
+  --page-soft: #fffdf6;
+  --kraft: #d2b48c;
+  --kraft-deep: #b9966a;
+  --page-line: rgba(88, 120, 160, 0.2);
+  --margin-line: rgba(205, 86, 86, 0.45);
+  --ink: #25201c;
+  --ink-muted: #675d52;
+  --ink-line: #25201c;
+  --wood: #25201c;
+  --wood-soft: #4a4038;
+  --wood-hover: #463c34;
+  --on-wood: #faf5ea;
+  --rose: #a3465a;
+  --pink: #efa4b1;
+  --sage: #4e6e45;
+  --blue: #44678a;
+  --amber: #7d5a12;
+  --danger: #a8362b;
+  --danger-soft: #f6dcd6;
+  --highlight: #f5df73;
+  --border: #d9cbb2;
+  --hover: rgba(37, 32, 28, 0.07);
+  --surface-muted: #ece1cd;
+  --accent-soft: #f6d9df;
+  --scrollbar: #b9a98e;
+  --tape: rgba(236, 219, 178, 0.82);
+  --tape-pink: rgba(241, 177, 189, 0.78);
+  --note-paper: #fdf9ef;
+  --note-rose: #f8dce1;
+  --note-sage: #e2e8cf;
+  --note-blue: #d9e5ec;
+  --swatch-paper: #fdf9ef;
+  --swatch-rose: #efb3be;
+  --swatch-sage: #c3d2a6;
+  --swatch-blue: #a9c4d6;
+  --shadow: 0 1px 0 rgba(37, 32, 28, 0.06), 0 10px 24px -12px rgba(66, 47, 25, 0.35);
+  --shadow-lift: 0 2px 0 rgba(37, 32, 28, 0.06), 0 16px 30px -14px rgba(66, 47, 25, 0.45);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #191613;
+  --page: #24201c;
+  --page-soft: #2c2722;
+  --kraft: #5a4632;
+  --kraft-deep: #6b5540;
+  --page-line: rgba(150, 182, 222, 0.13);
+  --margin-line: rgba(232, 120, 120, 0.35);
+  --ink: #efe6d6;
+  --ink-muted: #b5a995;
+  --ink-line: #d8ccb6;
+  --wood: #efe6d6;
+  --wood-soft: #cbbfa9;
+  --wood-hover: #ffffff;
+  --on-wood: #1d1916;
+  --rose: #f2a9b7;
+  --pink: #c97d8b;
+  --sage: #adc79d;
+  --blue: #9fc0de;
+  --amber: #ecc96f;
+  --danger: #f39384;
+  --danger-soft: rgba(243, 147, 132, 0.13);
+  --highlight: rgba(245, 223, 115, 0.28);
+  --border: #463d34;
+  --hover: rgba(239, 230, 214, 0.08);
+  --surface-muted: #1f1b18;
+  --accent-soft: rgba(242, 169, 183, 0.16);
+  --scrollbar: #5d5246;
+  --tape: rgba(196, 172, 128, 0.32);
+  --tape-pink: rgba(201, 125, 139, 0.42);
+  --note-paper: #2d2823;
+  --note-rose: #3a2a2d;
+  --note-sage: #2c3125;
+  --note-blue: #252f38;
+  --swatch-paper: #4a423a;
+  --swatch-rose: #9a5e6a;
+  --swatch-sage: #687d55;
+  --swatch-blue: #557590;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 26px -12px rgba(0, 0, 0, 0.7);
+  --shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.3), 0 18px 32px -14px rgba(0, 0, 0, 0.8);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html { background: var(--app-bg) var(--grain); transition: background-color 200ms ease; }
+@media (prefers-reduced-motion: reduce) { html { transition: none; } }
