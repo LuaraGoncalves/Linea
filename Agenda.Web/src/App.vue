@@ -44,6 +44,8 @@ const authError = ref(null)
 const showPassword = ref(false)
 const authSubmitted = ref(false)
 const soundEnabled = ref(false)
+const soundNotice = ref('')
+let soundNoticeTimer
 const theme = ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 const draftRevision = ref(0)
 const draftStorageAvailable = ref(true)
@@ -149,6 +151,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearTimeout(slowTimer)
   clearTimeout(turnTimer)
+  clearTimeout(soundNoticeTimer)
   window.removeEventListener('beforeunload', protectDraft)
   window.removeEventListener('storage', handleStorageChange)
   systemDark.removeEventListener('change', followSystemTheme)
@@ -553,6 +556,11 @@ function moveReadingPage(step) {
 function toggleSound() {
   soundEnabled.value = !soundEnabled.value
   try { localStorage.setItem('linea-page-sound', String(soundEnabled.value)) } catch {}
+  soundNotice.value = soundEnabled.value
+    ? 'Som ativado · ao virar as folhas, você vai ouvir o papel'
+    : 'Som desativado · as folhas viram em silêncio'
+  clearTimeout(soundNoticeTimer)
+  soundNoticeTimer = setTimeout(() => { soundNotice.value = '' }, 2600)
 }
 function handleShortcut(event) {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
@@ -811,6 +819,14 @@ function normalizeNoteDate(date) { return date ? String(date).slice(0, 10) : nul
         </section>
       </div>
     </section>
+    <div class="sound-notice-region" role="status" aria-live="polite">
+      <Transition name="sound-notice">
+        <p v-if="soundNotice" :key="soundNotice" class="sound-notice">
+          <Volume2 v-if="soundEnabled" :size="15" aria-hidden="true" /><VolumeX v-else :size="15" aria-hidden="true" />
+          <span>{{ soundNotice }}</span>
+        </p>
+      </Transition>
+    </div>
   </main>
 </template>
 
